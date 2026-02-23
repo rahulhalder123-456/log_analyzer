@@ -1,0 +1,13 @@
+window_seconds = 60
+
+[rules.bruteforce_failed_login]
+enabled = true
+threshold = 3
+
+[rules.bruteforce_invalid_user]
+enabled = true
+threshold = 3
+
+[rules.ip_spray]
+enabled = true
+threshold = 3

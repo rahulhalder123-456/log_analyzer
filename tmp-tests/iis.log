@@ -1,0 +1,5 @@
+#Software: Microsoft Internet Information Services 10.0
+#Version: 1.0
+#Fields: date time cs-method cs-uri-stem cs-uri-query c-ip sc-status cs-username cs(User-Agent)
+2026-02-22 10:00:01 GET /index.html - 192.168.1.10 200 - Mozilla/5.0
+2026-02-22 10:00:02 GET /missing - 192.168.1.10 404 - Mozilla/5.0

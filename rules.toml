@@ -1,0 +1,33 @@
+window_seconds = 60
+alert_suppression_seconds = 30
+max_tracked_entities = 50000
+trust_x_forwarded_for = false
+
+[web]
+suspicious_statuses = [401, 403, 404]
+suspicious_path_keywords = ["wp-admin", "wp-login", "phpmyadmin", ".env", ".git", "admin", "shell", "config"]
+scanner_signatures = ["sqlmap", "nikto", "nmap", "masscan", "acunetix", "wpscan", "nessus", "zgrab", "gobuster", "dirbuster", "whatweb"]
+
+[rules.bruteforce_failed_login]
+enabled = true
+threshold = 3
+
+[rules.bruteforce_invalid_user]
+enabled = true
+threshold = 3
+
+[rules.ip_spray]
+enabled = true
+threshold = 3
+
+[rules.web_path_probe]
+enabled = true
+threshold = 20
+
+[rules.web_5xx_burst]
+enabled = true
+threshold = 15
+
+[rules.web_scanner_user_agent]
+enabled = true
+threshold = 2

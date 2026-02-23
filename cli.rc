@@ -1,0 +1,82 @@
+use assert_cmd::Command;
+use predicates::str::contains;
+use std::fs;
+use std::path::PathBuf;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+fn write_temp_config(threshold: usize) -> PathBuf {
+    let ts = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+    let path = std::env::temp_dir().join(format!("log_analyzer_rules_{ts}.toml"));
+    let content = format!(
+        r#"
+window_seconds = 60
+
+[rules.bruteforce_failed_login]
+enabled = true
+threshold = {t}
+
+[rules.bruteforce_invalid_user]
+enabled = true
+threshold = {t}
+
+[rules.ip_spray]
+enabled = true
+threshold = {t}
+"#,
+        t = threshold
+    );
+    fs::write(&path, content).unwrap();
+    path
+}
+
+#[test]
+fn json_mode_emits_alert_and_summary() {
+    let cfg = write_temp_config(3);
+
+    let mut cmd = Command::cargo_bin(env!("CARGO_PKG_NAME")).unwrap();
+    cmd.args([
+        "--file",
+        "tmp-tests/spray.log",
+        "--config",
+        cfg.to_str().unwrap(),
+        "--output",
+        "json",
+    ]);
+
+    cmd.assert()
+        .success()
+        .stdout(contains(r#""kind":"alert""#))
+        .stdout(contains(r#""rule_id":"ip_spray""#))
+        .stdout(contains(r#""kind":"summary""#))
+        .stdout(contains(r#""alerts":1"#));
+}
+
+#[test]
+fn text_mode_emits_human_alert() {
+    let cfg = write_temp_config(3);
+
+    let mut cmd = Command::cargo_bin(env!("CARGO_PKG_NAME")).unwrap();
+    cmd.args([
+        "--file",
+        "tmp-tests/bruteforce.log",
+        "--config",
+        cfg.to_str().unwrap(),
+        "--output",
+        "text",
+    ]);
+
+    cmd.assert()
+        .success()
+        .stdout(contains("[High]"))
+        .stdout(contains("rule_id=failed_login"));
+}
+
+#[test]
+fn invalid_output_mode_fails() {
+    let mut cmd = Command::cargo_bin(env!("CARGO_PKG_NAME")).unwrap();
+    cmd.args(["--file", "tmp-tests/bruteforce.log", "--output", "xml"]);
+
+    cmd.assert()
+        .failure()
+        .stderr(contains("Invalid --output value"));
+}
